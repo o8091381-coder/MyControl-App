@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F172A">
+    android:background="@drawable/pro_bg">
 
     <LinearLayout
         android:id="@+id/loginBox"
@@ -16,8 +16,8 @@
             android:id="@+id/etTargetId"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:background="#1E293B"
+            android:padding="18dp"
+            android:background="@drawable/card_bg"
             android:hint="Enter Office Phone ID"
             android:inputType="number"
             android:textColor="#FFFFFF"
@@ -29,9 +29,9 @@
             android:id="@+id/etTargetPin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:padding="16dp"
-            android:background="#1E293B"
+            android:layout_marginTop="14dp"
+            android:padding="18dp"
+            android:background="@drawable/card_bg"
             android:hint="Enter Master PIN"
             android:inputType="numberPassword"
             android:textColor="#FFFFFF"
@@ -43,13 +43,13 @@
             android:id="@+id/btnConnect"
             android:layout_width="match_parent"
             android:layout_height="64dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="22dp"
             android:text="Connect My Office"
             android:textSize="18sp"
             android:textStyle="bold"
             android:backgroundTint="#10B981" />
     </LinearLayout>
-    <RelativeLayout
+    <FrameLayout
         android:id="@+id/remoteBox"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -60,19 +60,37 @@
             android:id="@+id/ivLiveScreen"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_above="@+id/navBar"
             android:scaleType="fitXY" />
 
         <LinearLayout
-            android:id="@+id/navBar"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_alignParentBottom="true"
-            android:orientation="horizontal"
-            android:background="#1E293B">
-            <Button android:id="@+id/btnBack" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="Back" android:backgroundTint="#334155" />
-            <Button android:id="@+id/btnHome" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="Home" android:backgroundTint="#334155" />
-            <Button android:id="@+id/btnDisconnect" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="Exit" android:backgroundTint="#EF4444" />
+            android:id="@+id/floatingPanel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:orientation="vertical"
+            android:padding="6dp"
+            android:background="@drawable/card_bg">
+
+            <TextView
+                android:id="@+id/btnDragToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="☰ MENU (Drag)"
+                android:textColor="#38BDF8"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/menuButtons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <Button android:id="@+id/btnWake" android:layout_width="115dp" android:layout_height="40dp" android:text="Wake On" android:textSize="12sp" android:backgroundTint="#10B981" />
+                <Button android:id="@+id/btnPower" android:layout_width="115dp" android:layout_height="40dp" android:text="Power Off" android:textSize="12sp" android:backgroundTint="#F59E0B" />
+                <Button android:id="@+id/btnBack" android:layout_width="115dp" android:layout_height="40dp" android:text="Back" android:textSize="12sp" android:backgroundTint="#334155" />
+                <Button android:id="@+id/btnHome" android:layout_width="115dp" android:layout_height="40dp" android:text="Home" android:textSize="12sp" android:backgroundTint="#334155" />
+                <Button android:id="@+id/btnDisconnect" android:layout_width="115dp" android:layout_height="40dp" android:text="Exit" android:textSize="12sp" android:backgroundTint="#EF4444" />
+            </LinearLayout>
         </LinearLayout>
-    </RelativeLayout>
+    </FrameLayout>
 </FrameLayout>

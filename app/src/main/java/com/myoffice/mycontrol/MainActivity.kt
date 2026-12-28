@@ -1,5 +1,6 @@
 package com.myoffice.mycontrol
 
+import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Base64
@@ -13,14 +14,16 @@ class MainActivity : AppCompatActivity() {
     private var socket: Socket? = null
     private var targetSocketId: String? = null
     private var downX = 0f; private var downY = 0f; private var downTime = 0L
+    private var dX = 0f; private var dY = 0f; private var moved = false
     private val serverUrl = String(Base64.decode("aHR0cHM6Ly9teS1yZW1vdGUtc2VydmVyLTJmYTMub25yZW5kZXIuY29t", 0))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        val loginBox = findViewById<LinearLayout>(R.id.loginBox)
-        val remoteBox = findViewById<RelativeLayout>(R.id.remoteBox)
-        val ivScreen = findViewById<ImageView>(R.id.ivLiveScreen)
+        val prefs = getSharedPreferences("myctrl_prefs", Context.MODE_PRIVATE)
+        val etId = findViewById<EditText>(R.id.etTargetId).apply { setText(prefs.getString("saved_id", "")) }
+        val etPin = findViewById<EditText>(R.id.etTargetPin).apply { setText(prefs.getString("saved_pin", "")) }
+        val loginBox = findViewById<LinearLayout>(R.id.loginBox); val remoteBox = findViewById<FrameLayout>(R.id.remoteBox); val ivScreen = findViewById<ImageView>(R.id.ivLiveScreen)
         fun send(d: JSONObject) { targetSocketId?.let { socket?.emit("signal", JSONObject().put("to", it).put("data", d)) } }
         socket = IO.socket(serverUrl).apply {
             on("auth-success") { args ->
@@ -33,13 +36,15 @@ class MainActivity : AppCompatActivity() {
                 if (d.optString("type") == "frame") {
                     val b = Base64.decode(d.getString("img"), Base64.DEFAULT)
                     val bmp = BitmapFactory.decodeByteArray(b, 0, b.size)
-                    runOnUiThread { ivScreen.setImageBitmap(bmp) }
+                    runOnUiThread { if (bmp != null) ivScreen.setImageBitmap(bmp) }
                 }
             }
             connect()
         }
         findViewById<Button>(R.id.btnConnect).setOnClickListener {
-            socket?.emit("connect-request", JSONObject().put("targetId", findViewById<EditText>(R.id.etTargetId).text.toString().trim()).put("pin", findViewById<EditText>(R.id.etTargetPin).text.toString().trim()))
+            val id = etId.text.toString().trim(); val pin = etPin.text.toString().trim()
+            prefs.edit().putString("saved_id", id).putString("saved_pin", pin).apply()
+            socket?.emit("connect-request", JSONObject().put("targetId", id).put("pin", pin))
         }
         ivScreen.setOnTouchListener { v, e ->
             when (e.action) {
@@ -47,6 +52,16 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP -> send(JSONObject().put("type", "swipe").put("x1", downX).put("y1", downY).put("x2", e.x / v.width).put("y2", e.y / v.height).put("dur", System.currentTimeMillis() - downTime))
             }; true
         }
+        val panel = findViewById<LinearLayout>(R.id.floatingPanel); val menuBtns = findViewById<LinearLayout>(R.id.menuButtons)
+        findViewById<TextView>(R.id.btnDragToggle).setOnTouchListener { _, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN -> { dX = panel.x - e.rawX; dY = panel.y - e.rawY; moved = false }
+                MotionEvent.ACTION_MOVE -> { panel.x = e.rawX + dX; panel.y = e.rawY + dY; moved = true }
+                MotionEvent.ACTION_UP -> if (!moved) menuBtns.visibility = if (menuBtns.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            }; true
+        }
+        findViewById<Button>(R.id.btnWake).setOnClickListener { send(JSONObject().put("type", "wake")) }
+        findViewById<Button>(R.id.btnPower).setOnClickListener { send(JSONObject().put("type", "power")) }
         findViewById<Button>(R.id.btnBack).setOnClickListener { send(JSONObject().put("type", "global").put("action", 1)) }
         findViewById<Button>(R.id.btnHome).setOnClickListener { send(JSONObject().put("type", "global").put("action", 2)) }
         findViewById<Button>(R.id.btnDisconnect).setOnClickListener { remoteBox.visibility = View.GONE; loginBox.visibility = View.VISIBLE; targetSocketId = null }
