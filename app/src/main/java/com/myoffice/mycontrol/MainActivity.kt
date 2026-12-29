@@ -60,7 +60,7 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP -> if (!moved) menuBtns.visibility = if (menuBtns.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             }; true
         }
-        findViewById<Button>(R.id.btnScreenOn).setOnClickListener { send(JSONObject().put("type", "wake")) }
+        findViewById<Button>(R.id.btnScreenOn).apply { setOnClickListener { send(JSONObject().put("type", "wake")); postDelayed({ send(JSONObject().put("type", "refresh")) }, 400) }; setOnLongClickListener { send(JSONObject().put("type", "refresh")); android.widget.Toast.makeText(context, "Refreshing Screen...", android.widget.Toast.LENGTH_SHORT).show(); true } }
         findViewById<Button>(R.id.btnScreenOff).setOnClickListener { send(JSONObject().put("type", "lock")) }
         findViewById<Button>(R.id.btnPower).setOnClickListener { send(JSONObject().put("type", "power")) }
         findViewById<Button>(R.id.btnReboot).setOnClickListener { send(JSONObject().put("type", "power")) }
