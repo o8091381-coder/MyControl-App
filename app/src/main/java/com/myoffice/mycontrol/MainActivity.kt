@@ -49,7 +49,7 @@ class MainActivity : AppCompatActivity() {
         ivScreen.setOnTouchListener { v, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> { downX = e.x / v.width; downY = e.y / v.height; downTime = System.currentTimeMillis() }
-                MotionEvent.ACTION_UP -> send(JSONObject().put("type", "swipe").put("x1", downX).put("y1", downY).put("x2", e.x / v.width).put("y2", e.y / v.height).put("dur", System.currentTimeMillis() - downTime))
+                MotionEvent.ACTION_UP -> send(JSONObject().put("type", "swipe").put("x1", downX).put("y1", downY).put("x2", e.x / v.width).put("y2", e.y / v.height).put("dur", maxOf(85L, System.currentTimeMillis() - downTime)))
             }; true
         }
         val panel = findViewById<LinearLayout>(R.id.floatingPanel); val menuBtns = findViewById<GridLayout>(R.id.menuButtons)
