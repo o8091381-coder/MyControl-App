@@ -14,6 +14,7 @@ class MainActivity : AppCompatActivity() {
     private var socket: Socket? = null
     private var targetSocketId: String? = null
     private var downX = 0f; private var downY = 0f; private var downTime = 0L
+    private var lastRxTime = 0L
     private var dX = 0f; private var dY = 0f; private var moved = false
     private val serverUrl = String(Base64.decode("aHR0cHM6Ly9teS1yZW1vdGUtc2VydmVyLTJmYTMub25yZW5kZXIuY29t", 0))
 
@@ -36,10 +37,12 @@ class MainActivity : AppCompatActivity() {
                 if (d.optString("type") == "frame") {
                     val b = Base64.decode(d.getString("img"), Base64.DEFAULT)
                     val bmp = BitmapFactory.decodeByteArray(b, 0, b.size)
-                    runOnUiThread { if (bmp != null) ivScreen.setImageBitmap(bmp) }
+                    runOnUiThread { if (bmp != null) ivScreen.setImageBitmap(bmp).also { lastRxTime = System.currentTimeMillis() } }
                 }
             }
             connect()
+        val wdHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        wdHandler.postDelayed(object : Runnable { override fun run() { if (lastRxTime > 0L && System.currentTimeMillis() - lastRxTime > 1800L) { send(JSONObject().put("type", "refresh")); lastRxTime = System.currentTimeMillis() }; wdHandler.postDelayed(this, 1000L) } }, 1500L)
         }
         findViewById<Button>(R.id.btnConnect).setOnClickListener {
             val id = etId.text.toString().trim(); val pin = etPin.text.toString().trim()
