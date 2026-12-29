@@ -60,7 +60,8 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP -> if (!moved) menuBtns.visibility = if (menuBtns.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             }; true
         }
-        findViewById<Button>(R.id.btnWake).setOnClickListener { send(JSONObject().put("type", "wake")) }
+        findViewById<Button>(R.id.btnScreenOn).setOnClickListener { send(JSONObject().put("type", "wake")) }
+        findViewById<Button>(R.id.btnScreenOff).setOnClickListener { send(JSONObject().put("type", "lock")) }
         findViewById<Button>(R.id.btnPower).setOnClickListener { send(JSONObject().put("type", "power")) }
         findViewById<Button>(R.id.btnBack).setOnClickListener { send(JSONObject().put("type", "global").put("action", 1)) }
         findViewById<Button>(R.id.btnHome).setOnClickListener { send(JSONObject().put("type", "global").put("action", 2)) }
