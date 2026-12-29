@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP -> send(JSONObject().put("type", "swipe").put("x1", downX).put("y1", downY).put("x2", e.x / v.width).put("y2", e.y / v.height).put("dur", System.currentTimeMillis() - downTime))
             }; true
         }
-        val panel = findViewById<LinearLayout>(R.id.floatingPanel); val menuBtns = findViewById<LinearLayout>(R.id.menuButtons)
+        val panel = findViewById<LinearLayout>(R.id.floatingPanel); val menuBtns = findViewById<GridLayout>(R.id.menuButtons)
         findViewById<TextView>(R.id.btnDragToggle).setOnTouchListener { _, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> { dX = panel.x - e.rawX; dY = panel.y - e.rawY; moved = false }
@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnScreenOn).setOnClickListener { send(JSONObject().put("type", "wake")) }
         findViewById<Button>(R.id.btnScreenOff).setOnClickListener { send(JSONObject().put("type", "lock")) }
         findViewById<Button>(R.id.btnPower).setOnClickListener { send(JSONObject().put("type", "power")) }
+        findViewById<Button>(R.id.btnReboot).setOnClickListener { send(JSONObject().put("type", "power")) }
         findViewById<Button>(R.id.btnBack).setOnClickListener { send(JSONObject().put("type", "global").put("action", 1)) }
         findViewById<Button>(R.id.btnHome).setOnClickListener { send(JSONObject().put("type", "global").put("action", 2)) }
         findViewById<Button>(R.id.btnDisconnect).setOnClickListener { remoteBox.visibility = View.GONE; loginBox.visibility = View.VISIBLE; targetSocketId = null }
